@@ -1,0 +1,9 @@
+[Unit]
+Description=Index the Wallet passes in ~/Passes for the Passes app
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/pkpass/pkpass_index.py
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Reindex the Wallet passes when ~/Passes changes
+
+[Path]
+PathChanged=%h/Passes
+MakeDirectory=yes
+
+[Install]
+WantedBy=default.target

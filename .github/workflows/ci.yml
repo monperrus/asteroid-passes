@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - run: pip install pytest ruff
+      - run: ruff check pkpass_index.py tests
+      - run: shellcheck --severity=warning deploy.sh push-pass.sh
+      - run: pytest -q tests
+
+  units:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: verify the unit files
+        run: |
+          systemd-analyze verify --user systemd/pkpass-index.service systemd/pkpass-index.path 2>&1 \
+            | grep -v -e 'is not executable' -e 'No such file' > problems.txt || true
+          cat problems.txt
+          [ ! -s problems.txt ]
